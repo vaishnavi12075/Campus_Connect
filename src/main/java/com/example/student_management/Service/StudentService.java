@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import com.example.student_management.dto.StudentRequest;
 import com.example.student_management.dto.StudentPatchRequest;
+import com.example.student_management.dto.StudentResponse;
+import java.time.LocalDate;
 
 
 @Service
@@ -13,16 +15,65 @@ public class StudentService {
     public StudentService(StudentRepository studentRepo){
         this.studentRepo=studentRepo;
     }
-    public Student registerStudent(StudentRequest request){
-        Student student=new Student();
-        student.setName(request.getName());
+    private StudentResponse convertToResponse(Student student) {
+
+        StudentResponse response = new StudentResponse();
+
+        response.setId(student.getId());
+        response.setFirstName(student.getFirstName());
+        response.setLastName(student.getLastName());
+        response.setEmail(student.getEmail());
+        response.setPhoneNumber(student.getPhoneNumber());
+        response.setDept(student.getDept());
+        response.setYear(student.getYear());
+        response.setDateOfBirth(student.getDateOfBirth());
+        response.setGender(student.getGender());
+        response.setAddress(student.getAddress());
+        response.setEnrollmentDate(student.getEnrollmentDate());
+        response.setStudentStatus(student.getStudentStatus());
+
+
+
+        return response;
+    }
+//    here the register student method creates a new entity object and flls the information
+//    received from studentrequest,and sends it to postgresql through studentrepository
+
+    public StudentResponse registerStudent(StudentRequest request) {
+
+        Student student = new Student();
+
+        // Temporarily maintain the old name field
+        student.setName(
+                request.getFirstName() + " " + request.getLastName()
+        );
+
+        // Student details
+        student.setFirstName(request.getFirstName());
+        student.setLastName(request.getLastName());
         student.setEmail(request.getEmail());
         student.setDept(request.getDept());
         student.setYear(request.getYear());
-        return studentRepo.save(student);
+
+        // Additional details
+        student.setPhoneNumber(request.getPhoneNumber());
+        student.setDateOfBirth(request.getDateOfBirth());
+        student.setGender(request.getGender());
+        student.setAddress(request.getAddress());
+
+        // Backend-managed field
+        student.setEnrollmentDate(LocalDate.now());
+
+        // Save entity in PostgreSQL
+        Student savedStudent = studentRepo.save(student);
+
+        // Convert saved entity into response DTO
+        return convertToResponse(savedStudent);
     }
-    public List<Student> getAllStudents(){
-        return studentRepo.findAll();
+    public List<StudentResponse> getAllStudents(){
+
+        List<Student> students=studentRepo.findAll();
+        return students.stream().map(this::convertToResponse).toList();
     }
     public boolean deleteStudent(Integer id){
         if(!studentRepo.existsById(id)){
@@ -42,7 +93,8 @@ public class StudentService {
         if(student==null){
             return null;
         }
-        student.setName(request.getName());
+        student.setFirstName(request.getFirstName());
+        student.setLastName(request.getLastName());
         student.setEmail(request.getEmail());
         student.setDept(request.getDept());
         student.setYear(request.getYear());
@@ -53,8 +105,11 @@ public class StudentService {
         if(student==null) {
             return null;
         }
-        if(request.getName()!=null){
-            student.setName(request.getName());
+        if(request.getFirstName()!=null){
+            student.setName(request.getFirstName());
+        }
+        if(request.getLastName()!=null){
+            student.setName(request.getLastName());
         }
         if(request.getEmail()!=null){
             student.setEmail(request.getEmail());

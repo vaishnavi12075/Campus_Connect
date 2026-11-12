@@ -1,30 +1,63 @@
 package com.example.student_management.dto;
 import jakarta.validation.constraints.*;
-
+import com.example.student_management.Gender;
+import jakarta.validation.constraints.*;
+import java.time.LocalDate;
 
 public class StudentRequest {
-    @NotBlank(message="Name is required")
+    @NotBlank(message="first Name is required")
     @Size(min=2,max=50,
-    message="Name must be between 2 and 50 characters")
-    private String name;
+    message="firstName must be between 2 and 50 characters")
+    private String firstName;
+
+    @NotBlank(message="Last Name is required")
+    @Size(min=2,max=50,
+            message="Last Name must be between 2 and 50 characters")
+    private String lastName;
+
 
     @NotBlank(message="Email is required")
     @Email(message="Enter a valid email address")
     private String email;
 
+    @NotBlank(message="phone number is required")
+    @Pattern(regexp="^[+]?[0-9]{10,15}$", message="enter a valid phone number")
+    private String phoneNumber;
+
     @NotBlank(message = "Department is required")
     private String dept;
+
+    @Past(message = "Date of birth must be in the past")
+    private LocalDate dateOfBirth;
+
+    private Gender gender;
+
+    @Size(max = 500,
+            message = "Address cannot exceed 500 characters")
+    private String address;
+
+
+
 
     @NotNull(message = "Year is required")
     @Min(value=1,message="Year must be atleast 1")
     @Max(value=9,message="Year cannot exceed 9")
     private Integer year;
-    public String getName(){
-        return name;
+
+    public String getFirstName(){
+        return firstName;
     }
-    public void setName(String name){
-        this.name=name;
+    public void setFirstName(String name){
+        this.firstName=firstName;
     }
+    public String getLastName(){
+        return lastName;
+    }
+    public void setLastName(String name){
+        this.lastName=lastName;
+    }
+
+
     public String getEmail(){
         return email;
     }
@@ -44,4 +77,12 @@ public class StudentRequest {
     public void setYear(Integer year){
         this.year=year;
     }
+    public String getPhoneNumber(){ return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber){ this.phoneNumber=phoneNumber; }
+    public LocalDate getDateOfBirth(){ return dateOfBirth;}
+    public void setDateOfBirth(LocalDate dateOfBirth){ this.dateOfBirth=dateOfBirth;}
+    public Gender getGender(){ return gender;}
+    public void setGender(Gender gender){ this.gender=gender;}
+    public String getAddress(){return address;}
+    public void setAddress(String address){ this.address=address; }
 }
