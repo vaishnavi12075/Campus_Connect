@@ -1,6 +1,7 @@
 package com.example.student_management.Service;
 import com.example.student_management.Student;
 import com.example.student_management.Repository.StudentRepository;
+import com.example.student_management.StudentStatus;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import com.example.student_management.dto.StudentRequest;
@@ -44,9 +45,7 @@ public class StudentService {
         Student student = new Student();
 
         // Temporarily maintain the old name field
-        student.setName(
-                request.getFirstName() + " " + request.getLastName()
-        );
+
 
         // Student details
         student.setFirstName(request.getFirstName());
@@ -63,6 +62,7 @@ public class StudentService {
 
         // Backend-managed field
         student.setEnrollmentDate(LocalDate.now());
+        student.setStudentStatus(StudentStatus.PENDING_VERIFICATION);
 
         // Save entity in PostgreSQL
         Student savedStudent = studentRepo.save(student);
@@ -85,31 +85,46 @@ public class StudentService {
     }
 //    here if we write exception handling in place of this null then if there is no particular user it does not return null...so it is preferred to write null..
 
-    public Student getStudentById(Integer id){
-        return studentRepo.findById(id).orElse(null);
+    public StudentResponse getStudentById(Integer id){
+        Student student=studentRepo.findById(id).orElse(null);
+        if(student==null){
+            return null;
+        }
+        return convertToResponse(student);
+
     }
-    public Student updateStudent(Integer id,StudentRequest request){
+    public StudentResponse updateStudent(Integer id,StudentRequest request){
         Student student =studentRepo.findById(id).orElse(null);
         if(student==null){
             return null;
         }
+
         student.setFirstName(request.getFirstName());
         student.setLastName(request.getLastName());
         student.setEmail(request.getEmail());
         student.setDept(request.getDept());
         student.setYear(request.getYear());
-        return studentRepo.save(student);
+        student.setPhoneNumber(request.getPhoneNumber());
+        student.setDateOfBirth(request.getDateOfBirth());
+        student.setGender(request.getGender());
+        student.setAddress(request.getAddress());
+
+        Student updatedStudent=studentRepo.save(student);
+
+        return convertToResponse(updatedStudent);
+
+
     }
-    public Student patchStudent(Integer id,StudentPatchRequest request){
+    public StudentResponse patchStudent(Integer id,StudentPatchRequest request){
         Student student=studentRepo.findById(id).orElse(null);
         if(student==null) {
             return null;
         }
         if(request.getFirstName()!=null){
-            student.setName(request.getFirstName());
+            student.setFirstName(request.getFirstName());
         }
         if(request.getLastName()!=null){
-            student.setName(request.getLastName());
+            student.setLastName(request.getLastName());
         }
         if(request.getEmail()!=null){
             student.setEmail(request.getEmail());
@@ -120,12 +135,33 @@ public class StudentService {
         if(request.getYear()!=null){
             student.setYear(request.getYear());
         }
-        return studentRepo.save(student);
+        if (request.getPhoneNumber() != null) {
+            student.setPhoneNumber(request.getPhoneNumber());
+        }
+
+        if (request.getDateOfBirth() != null) {
+            student.setDateOfBirth(request.getDateOfBirth());
+        }
+
+        if (request.getGender() != null) {
+            student.setGender(request.getGender());
+        }
+
+        if (request.getAddress() != null) {
+            student.setAddress(request.getAddress());
+        }
+
+
+
+        Student updatedStudent=studentRepo.save(student);
+        return convertToResponse(updatedStudent);
 
 
     }
-    public List<Student> getStudentByYear(Integer year){
-        return studentRepo.findByYear(year);
+    public List<StudentResponse> getStudentByYear(Integer year){
+        List<Student> students=studentRepo.findByYear(year);
+
+        return students.stream().map(this::convertToResponse).toList();
     }
 
 

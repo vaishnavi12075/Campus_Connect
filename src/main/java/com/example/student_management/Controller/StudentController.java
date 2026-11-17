@@ -1,6 +1,7 @@
 package com.example.student_management.Controller;
 import com.example.student_management.Student;
 import com.example.student_management.Service.StudentService;
+import com.example.student_management.dto.StudentResponse;
 import org.springframework.web.bind.annotation.*;
 import com.example.student_management.dto.StudentRequest;
 import com.example.student_management.dto.StudentPatchRequest;
@@ -18,8 +19,8 @@ public class StudentController {
         this.studentService=studentService;
     }
     @PostMapping
-    public ResponseEntity<Student> registerStudent(@Valid @RequestBody StudentRequest request){
-        Student student=studentService.registerStudent(request);
+    public ResponseEntity<StudentResponse> registerStudent(@Valid @RequestBody StudentRequest request){
+        StudentResponse student=studentService.registerStudent(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(student);
     }
 //    ResponseEntity.ok(...) explicitly returns 200.
@@ -48,8 +49,8 @@ public class StudentController {
     }
 //    with responsentity here the return method student gets changed into responseentity<student>
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(@PathVariable Integer id){
-        Student student=studentService.getStudentById(id);
+    public ResponseEntity<StudentResponse> getStudentById(@PathVariable Integer id){
+        StudentResponse student=studentService.getStudentById(id);
         if(student==null){
             return ResponseEntity.notFound().build();
         }
@@ -62,30 +63,30 @@ public class StudentController {
 //    by using responseentity here the method returns responsseentity also along with the thing 200 OK.
 
     @GetMapping
-    public ResponseEntity<List<Student>> getAllStudents(){
-        List<Student> students=studentService.getAllStudents();
+    public ResponseEntity<List<StudentResponse>> getAllStudents(){
+        List<StudentResponse> students=studentService.getAllStudents();
 
         return ResponseEntity.ok(students);
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(@PathVariable Integer id, @Valid @RequestBody StudentRequest request){
-        Student updatedStudent=studentService.updateStudent(id,request);
+    public ResponseEntity<StudentResponse> updateStudent(@PathVariable Integer id, @Valid @RequestBody StudentRequest request){
+        StudentResponse updatedStudent=studentService.updateStudent(id,request);
         if(updatedStudent==null){
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(updatedStudent);
     }
     @PatchMapping("/{id}")
-    public ResponseEntity<Student> patchStudent(@PathVariable Integer id,@Valid @RequestBody StudentPatchRequest request){
-        Student updated=studentService.patchStudent(id,request);
+    public ResponseEntity<StudentResponse> patchStudent(@PathVariable Integer id,@Valid @RequestBody StudentPatchRequest request){
+        StudentResponse updated=studentService.patchStudent(id,request);
         if(updated==null){
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(updated);
     }
     @GetMapping("/year/{year}")
-    public ResponseEntity<List<Student>> getStudentByYear(@PathVariable Integer year){
-    List<Student> students=studentService.getStudentByYear(year);
+    public ResponseEntity<List<StudentResponse>> getStudentByYear(@PathVariable Integer year){
+    List<StudentResponse> students=studentService.getStudentByYear(year);
     return ResponseEntity.ok(students);
 
     }

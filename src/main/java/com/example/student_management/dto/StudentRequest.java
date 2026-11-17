@@ -36,9 +36,6 @@ public class StudentRequest {
             message = "Address cannot exceed 500 characters")
     private String address;
 
-
-
-
     @NotNull(message = "Year is required")
     @Min(value=1,message="Year must be atleast 1")
     @Max(value=9,message="Year cannot exceed 9")
@@ -47,13 +44,13 @@ public class StudentRequest {
     public String getFirstName(){
         return firstName;
     }
-    public void setFirstName(String name){
+    public void setFirstName(String firstName){
         this.firstName=firstName;
     }
     public String getLastName(){
         return lastName;
     }
-    public void setLastName(String name){
+    public void setLastName(String lastName){
         this.lastName=lastName;
     }
 

@@ -5,6 +5,7 @@ import com.example.student_management.Gender;
 import com.example.student_management.StudentStatus;
 import java.time.LocalDate;
 
+
 public class StudentResponse {
 
     private Integer id;

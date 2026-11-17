@@ -20,8 +20,7 @@ public class StudentPatchRequest {
     private String email;
     @Size(min=2,max=50,message="Department must be between 2 and 50 characteers")
     private String dept;
-    @Min(value=1,message="Year must be atleast 1")
-    @Max(value=9,message="Year cannot exceed 9")
+
     @Pattern(regexp="^[+]?[0-9]{10,15}$",message="enter a valid phoe number")
     private String phoneNumber;
     @Past(message = "Date of birth must be in the past")
@@ -31,17 +30,19 @@ public class StudentPatchRequest {
     @Size(max = 500,
             message = "Address cannot exceed 500 characters")
     private String address;
+    @Min(value=1,message="Year must be atleast 1")
+    @Max(value=9,message="Year cannot exceed 9")
     private Integer year;
     public String getFirstName(){
         return firstName;
     }
-    public void setFirstName(String name){
+    public void setFirstName(String FirstName){
         this.firstName=firstName;
     }
     public String getLastName(){
         return lastName;
     }
-    public void setLastName(String name){
+    public void setLastName(String LastName){
         this.lastName=lastName;
     }
     public String getEmail(){
