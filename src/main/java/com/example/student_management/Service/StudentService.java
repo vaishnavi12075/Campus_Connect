@@ -2,12 +2,15 @@ package com.example.student_management.Service;
 import com.example.student_management.Student;
 import com.example.student_management.Repository.StudentRepository;
 import com.example.student_management.StudentStatus;
+import com.example.student_management.exception.DuplicateEmailException;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import com.example.student_management.dto.StudentRequest;
 import com.example.student_management.dto.StudentPatchRequest;
 import com.example.student_management.dto.StudentResponse;
 import java.time.LocalDate;
+import com.example.student_management.exception.StudentNotFoundException;
+
 
 
 @Service
@@ -41,10 +44,13 @@ public class StudentService {
 //    received from studentrequest,and sends it to postgresql through studentrepository
 
     public StudentResponse registerStudent(StudentRequest request) {
-
+        if(studentRepo.existsByEmail(request.getEmail())){
+            throw new DuplicateEmailException("Email is already registered");
+        }
         Student student = new Student();
 
         // Temporarily maintain the old name field
+
 
 
         // Student details
@@ -77,7 +83,7 @@ public class StudentService {
     }
     public boolean deleteStudent(Integer id){
         if(!studentRepo.existsById(id)){
-            return false;
+            throw new StudentNotFoundException("Student not found with id:"+id);
         }
         studentRepo.deleteById(id);
         return true;
@@ -86,18 +92,16 @@ public class StudentService {
 //    here if we write exception handling in place of this null then if there is no particular user it does not return null...so it is preferred to write null..
 
     public StudentResponse getStudentById(Integer id){
-        Student student=studentRepo.findById(id).orElse(null);
-        if(student==null){
-            return null;
-        }
+        Student student=studentRepo.findById(id).orElseThrow(()->
+                new StudentNotFoundException("Student not found with id:"+id));
+
         return convertToResponse(student);
 
     }
     public StudentResponse updateStudent(Integer id,StudentRequest request){
-        Student student =studentRepo.findById(id).orElse(null);
-        if(student==null){
-            return null;
-        }
+        Student student =studentRepo.findById(id).orElseThrow(()->
+                new StudentNotFoundException("Student not found with id:"+id));
+
 
         student.setFirstName(request.getFirstName());
         student.setLastName(request.getLastName());
@@ -116,10 +120,11 @@ public class StudentService {
 
     }
     public StudentResponse patchStudent(Integer id,StudentPatchRequest request){
-        Student student=studentRepo.findById(id).orElse(null);
-        if(student==null) {
-            return null;
-        }
+        Student student=studentRepo.findById(id).orElseThrow(()->
+                new StudentNotFoundException(
+                        "Student not found with id:"+id
+                ));
+
         if(request.getFirstName()!=null){
             student.setFirstName(request.getFirstName());
         }
@@ -163,6 +168,43 @@ public class StudentService {
 
         return students.stream().map(this::convertToResponse).toList();
     }
+    public List<Student> searchByFirstName(String firstName){
+        return studentRepo.findByFirstNameContainingIgnoreCase(firstName);
+
+    }
+    public List<Student> searchByLastName(String lastName) {
+        return studentRepo.findByLastNameContainingIgnoreCase(lastName);
+    }
+
+    public List<Student> searchByFullName(
+            String firstName, String lastName) {
+
+        return studentRepo
+                .findByFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
+                        firstName, lastName
+                );
+    }
+    public List<StudentResponse> filterStudents(
+            Integer year,String department){
+        List<Student> students;
+        if(year!=null&&department!=null){
+            students= studentRepo.findByYearAndDepartment(year,department);
+        }
+        else if(year!=null) {
+            students= studentRepo.findByYear(year);
+        }
+        else if(department!=null){
+            students= studentRepo.findByDepartment(department);
+        }else{
+            students=studentRepo.findAll();
+
+
+        }
+        return students.stream().map(this::convertToResponse).toList();
+
+
+    }
+
 
 
 }
