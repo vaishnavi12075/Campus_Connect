@@ -118,4 +118,6 @@ public class StudentResponse {
     public void setStudentStatus(StudentStatus studentStatus) {
         this.studentStatus = studentStatus;
     }
+
+
 }

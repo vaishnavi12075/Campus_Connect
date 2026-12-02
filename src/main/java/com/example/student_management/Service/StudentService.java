@@ -10,6 +10,9 @@ import com.example.student_management.dto.StudentPatchRequest;
 import com.example.student_management.dto.StudentResponse;
 import java.time.LocalDate;
 import com.example.student_management.exception.StudentNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 
 
 
@@ -76,10 +79,9 @@ public class StudentService {
         // Convert saved entity into response DTO
         return convertToResponse(savedStudent);
     }
-    public List<StudentResponse> getAllStudents(){
-
-        List<Student> students=studentRepo.findAll();
-        return students.stream().map(this::convertToResponse).toList();
+    public Page<StudentResponse> getAllStudents(Pageable pageable){
+        Page<Student> studentPage=studentRepo.findAll(pageable);
+        return studentPage.map(this::convertToResponse);
     }
     public boolean deleteStudent(Integer id){
         if(!studentRepo.existsById(id)){
@@ -163,10 +165,10 @@ public class StudentService {
 
 
     }
-    public List<StudentResponse> getStudentByYear(Integer year){
-        List<Student> students=studentRepo.findByYear(year);
+    public Page<StudentResponse> getStudentByYear(Integer year,Pageable pageable){
+        Page<Student> students=studentRepo.findByYear(year,pageable);
 
-        return students.stream().map(this::convertToResponse).toList();
+        return students.map(this::convertToResponse);
     }
     public List<Student> searchByFirstName(String firstName){
         return studentRepo.findByFirstNameContainingIgnoreCase(firstName);
@@ -184,23 +186,23 @@ public class StudentService {
                         firstName, lastName
                 );
     }
-    public List<StudentResponse> filterStudents(
-            Integer year,String department){
-        List<Student> students;
+    public Page<StudentResponse> filterStudents(
+            Integer year,String department,Pageable pageable){
+        Page<Student> students;
         if(year!=null&&department!=null){
-            students= studentRepo.findByYearAndDepartment(year,department);
+            students= studentRepo.findByYearAndDepartment(year,department,pageable);
         }
         else if(year!=null) {
-            students= studentRepo.findByYear(year);
+            students= studentRepo.findByYear(year,pageable);
         }
         else if(department!=null){
-            students= studentRepo.findByDepartment(department);
+            students= studentRepo.findByDepartment(department,pageable);
         }else{
-            students=studentRepo.findAll();
+            students=studentRepo.findAll(pageable);
 
 
         }
-        return students.stream().map(this::convertToResponse).toList();
+        return students.map(this::convertToResponse);
 
 
     }

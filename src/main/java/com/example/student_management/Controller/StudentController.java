@@ -9,6 +9,14 @@ import com.example.student_management.dto.StudentPatchRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.Set;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 @RestController
@@ -75,12 +83,48 @@ public class StudentController {
 //    by using responseentity here the method returns responsseentity also along with the thing 200 OK.
 
     @GetMapping
-    public ResponseEntity<List<StudentResponse>> getAllStudents(
+    public ResponseEntity<Page<StudentResponse>> getAllStudents(
         @RequestParam(required = false) Integer year,
-        @RequestParam(required = false) String department
-        ){
+        @RequestParam(required = false) String department,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue="10") int size,
+        @RequestParam(defaultValue = "id") String sortBy,
 
-        List<StudentResponse> students=studentService.filterStudents(year,department);
+        @RequestParam(defaultValue = "asc") String direction
+        ){
+        if(page<0){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "page number cannot be negative"
+            );
+        }
+        if(size<1||size>100){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "page size must be between 1 and 100"
+            );
+        }
+        if(!ALLOWED_SORT_FIELDS.contains(sortBy)){
+            throw new IllegalArgumentException(
+                    "Invalid sort field:"+sortBy
+            );
+        }
+        Sort.Direction sortDirection;
+        try{
+            sortDirection=Sort.Direction.fromString(direction);
+
+        }catch(IllegalArgumentException ex){
+            throw new IllegalArgumentException(
+                    "invalid sort direction.Use 'asc' or 'desc'."
+            );
+        }
+        Sort sort=Sort.by(sortDirection,sortBy);
+
+        Pageable pageable=PageRequest.of(
+                page,size,sort
+        );
+
+        Page<StudentResponse> students=studentService.filterStudents(year,department,pageable);
 
         return ResponseEntity.ok(students);
     }
@@ -95,9 +139,18 @@ public class StudentController {
         return ResponseEntity.ok(updated);
     }
     @GetMapping("/year/{year}")
-    public ResponseEntity<List<StudentResponse>> getStudentByYear(@PathVariable Integer year){
-    List<StudentResponse> students=studentService.getStudentByYear(year);
+    public ResponseEntity<Page<StudentResponse>> getStudentByYear(@PathVariable Integer year,Pageable pageable){
+    Page<StudentResponse> students=studentService.getStudentByYear(year,pageable);
     return ResponseEntity.ok(students);
 
     }
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id",
+            "firstName",
+            "lastName",
+            "email",
+            "department",
+            "year",
+            "enrollmentDate"
+    );
 }
