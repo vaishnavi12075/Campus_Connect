@@ -27,6 +27,8 @@ public class DepartmentService {
     }
 
     public DepartmentResponse createDepartment(DepartmentRequest request) {
+        System.out.println("DTO code: " + request.getCode());
+
 
         // Step 1: Check whether department code already exists
         if (departmentRepo.existsByCode(request.getCode())) {
@@ -36,15 +38,16 @@ public class DepartmentService {
         }
 
         // Step 2: Create a new Department entity
-        department department = new department();
+        department dept = new department();
 
         // Step 3: Copy request data into the entity
-        department.setName(request.getName());
-        department.setCode(request.getCode());
-        department.setDescription(request.getDescription());
+        dept.setName(request.getName());
+        dept.setCode(request.getCode());
+        dept.setDescription(request.getDescription());
+        System.out.println("Entity code: " + dept.getCode());
 
         // Step 4: Save the entity in PostgreSQL
-        department savedDepartment = departmentRepo.save(department);
+        department savedDepartment = departmentRepo.save(dept);
 
         // Step 5: Convert saved entity into response DTO
         return convertToResponse(savedDepartment);

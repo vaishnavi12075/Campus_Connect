@@ -24,8 +24,8 @@ public class StudentRequest {
     @Pattern(regexp="^[+]?[0-9]{10,15}$", message="enter a valid phone number")
     private String phoneNumber;
 
-    @NotBlank(message = "Department is required")
-    private String dept;
+    @NotNull(message = "Department ID is required")
+    private Integer departmentId;
 
     @Past(message = "Date of birth must be in the past")
     private LocalDate dateOfBirth;
@@ -62,11 +62,12 @@ public class StudentRequest {
         this.email=email;
 
     }
-    public String getDept(){
-        return dept;
+    public Integer getDepartmentId() {
+        return departmentId;
     }
-    public void setDept(String dept){
-        this.dept=dept;
+
+    public void setDepartmentId(Integer departmentId) {
+        this.departmentId = departmentId;
     }
     public Integer getYear(){
         return year;

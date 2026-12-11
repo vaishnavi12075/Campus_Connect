@@ -57,12 +57,11 @@ public class StudentController {
         return ResponseEntity.ok(student);
 
 
-    }
-    @GetMapping("/search")
-    public ResponseEntity<List<Student>> searchStudents(
+    }@GetMapping("/search")
+    public ResponseEntity<List<StudentResponse>> searchStudents(
             @RequestParam(required = false) String firstName,
             @RequestParam(required = false) String lastName) {
-        List<Student> students;
+        List<StudentResponse> students;
         if(firstName!=null &&lastName!=null){
             students=studentService.searchByFullName(firstName,lastName);
 
@@ -79,13 +78,14 @@ public class StudentController {
 
     }
 
+
 //    here student is the entity object name
 //    by using responseentity here the method returns responsseentity also along with the thing 200 OK.
 
     @GetMapping
     public ResponseEntity<Page<StudentResponse>> getAllStudents(
         @RequestParam(required = false) Integer year,
-        @RequestParam(required = false) String department,
+        @RequestParam(required = false) Integer deptId,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue="10") int size,
         @RequestParam(defaultValue = "id") String sortBy,
@@ -124,7 +124,7 @@ public class StudentController {
                 page,size,sort
         );
 
-        Page<StudentResponse> students=studentService.filterStudents(year,department,pageable);
+        Page<StudentResponse> students=studentService.filterStudents(year,deptId,pageable);
 
         return ResponseEntity.ok(students);
     }

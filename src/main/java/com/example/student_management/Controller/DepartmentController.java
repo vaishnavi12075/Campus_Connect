@@ -26,8 +26,6 @@ public class DepartmentController {
     public DepartmentController(DepartmentService departmentService) {
         this.departmentService = departmentService;
     }
-
-    // 1. Create a department
     @PostMapping
     public ResponseEntity<DepartmentResponse> createDepartment(
             @Valid @RequestBody DepartmentRequest request) {
@@ -37,8 +35,6 @@ public class DepartmentController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-
-    // 2. Get all departments
     @GetMapping
     public ResponseEntity<List<DepartmentResponse>> getAllDepartments() {
 

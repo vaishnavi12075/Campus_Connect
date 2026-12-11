@@ -13,13 +13,16 @@ public class StudentResponse {
     private String lastName;
     private String email;
     private String phoneNumber;
-    private String department;
+
     private Integer year;
     private LocalDate dateOfBirth;
     private Gender gender;
     private String address;
     private LocalDate enrollmentDate;
     private StudentStatus studentStatus;
+    private Integer departmentId;
+    private String departmentName;
+    private String departmentCode;
 
     // Getters and Setters
 
@@ -63,13 +66,7 @@ public class StudentResponse {
         this.phoneNumber = phoneNumber;
     }
 
-    public String getDept() {
-        return department;
-    }
 
-    public void setDept(String department) {
-        this.department = department;
-    }
 
     public Integer getYear() {
         return year;
@@ -117,6 +114,29 @@ public class StudentResponse {
 
     public void setStudentStatus(StudentStatus studentStatus) {
         this.studentStatus = studentStatus;
+    }
+    public Integer getDepartmentId() {
+        return departmentId;
+    }
+
+    public void setDepartmentId(Integer departmentId) {
+        this.departmentId = departmentId;
+    }
+
+    public String getDepartmentName() {
+        return departmentName;
+    }
+
+    public void setDepartmentName(String departmentName) {
+        this.departmentName = departmentName;
+    }
+
+    public String getDepartmentCode() {
+        return departmentCode;
+    }
+
+    public void setDepartmentCode(String departmentCode) {
+        this.departmentCode = departmentCode;
     }
 
 

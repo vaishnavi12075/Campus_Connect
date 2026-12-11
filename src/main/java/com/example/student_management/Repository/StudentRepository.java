@@ -18,19 +18,28 @@ public interface StudentRepository extends JpaRepository<Student,Integer> {
             String firstName,
             String lastName
     );
-    Page<Student> findByDepartment(String department,Pageable pageable);
-    Page<Student> findByYearAndDepartment(Integer year,String department,Pageable pageable);
+    Page<Student> findByDept_Id(
+            Integer deptId,
+            Pageable pageable
+    );
+
+    Page<Student> findByYearAndDept_Id(
+            Integer year,
+            Integer deptId,
+            Pageable pageable
+    );
     @Query("""
     SELECT s FROM Student s
     WHERE (:year IS NULL OR s.year = :year)
-    AND (:department IS NULL OR
-         LOWER(s.department) = LOWER(:department))
+    AND (:departmentId IS NULL OR s.dept.id = :departmentId)
     """)
     Page<Student> filterStudents(
             @Param("year") Integer year,
-            @Param("department") String department,
+            @Param("departmentId") Integer deptId,
             Pageable pageable
     );
+
+
 
 
 

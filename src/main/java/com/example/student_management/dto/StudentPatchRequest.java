@@ -18,8 +18,10 @@ public class StudentPatchRequest {
     private String lastName;
     @Email(message="Enter a valid email address")
     private String email;
-    @Size(min=2,max=50,message="Department must be between 2 and 50 characteers")
-    private String dept;
+    @Positive(message = "Department ID must be positive")
+    private Integer departmentId;
+
+
 
     @Pattern(regexp="^[+]?[0-9]{10,15}$",message="enter a valid phoe number")
     private String phoneNumber;
@@ -52,11 +54,12 @@ public class StudentPatchRequest {
         this.email=email;
 
     }
-    public String getDept(){
-        return dept;
+    public Integer getDepartmentId() {
+        return departmentId;
     }
-    public void setDept(String dept){
-        this.dept=dept;
+
+    public void setDepartmentId(Integer departmentId) {
+        this.departmentId = departmentId;
     }
     public Integer getYear(){
         return year;

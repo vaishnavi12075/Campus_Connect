@@ -12,15 +12,22 @@ import java.time.LocalDate;
 import com.example.student_management.exception.StudentNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
+import com.example.student_management.department;
+import com.example.student_management.Repository.DepartmentRepository;
+import com.example.student_management.exception.DepartmentNotFoundException;
+import org.springframework.transaction.annotation.Transactional;
 
 
 
 @Service
+@Transactional
+
 public class StudentService {
     private final StudentRepository studentRepo;
-    public StudentService(StudentRepository studentRepo){
+    private final DepartmentRepository departmentRepo;
+    public StudentService(StudentRepository studentRepo,DepartmentRepository departmentRepo){
         this.studentRepo=studentRepo;
+        this.departmentRepo=departmentRepo;
     }
     private StudentResponse convertToResponse(Student student) {
 
@@ -31,7 +38,13 @@ public class StudentService {
         response.setLastName(student.getLastName());
         response.setEmail(student.getEmail());
         response.setPhoneNumber(student.getPhoneNumber());
-        response.setDept(student.getDept());
+        department dept = student.getDepartment();
+
+        if (dept != null) {
+            response.setDepartmentId(dept.getId());
+            response.setDepartmentName(dept.getName());
+            response.setDepartmentCode(dept.getCode());
+        }
         response.setYear(student.getYear());
         response.setDateOfBirth(student.getDateOfBirth());
         response.setGender(student.getGender());
@@ -42,6 +55,21 @@ public class StudentService {
 
 
         return response;
+    }
+    private void assignDepartment(Student student, Integer departmentId) {
+
+        department dept = departmentRepo.findById(departmentId)
+                .orElseThrow(() ->
+                        new DepartmentNotFoundException(
+                                "Department not found with id: " + departmentId
+                        )
+                );
+
+        student.setDepartment(dept);
+
+        // Temporary compatibility with the old String department field.
+        // Keep this only if Student.java still has that field.
+
     }
 //    here the register student method creates a new entity object and flls the information
 //    received from studentrequest,and sends it to postgresql through studentrepository
@@ -60,7 +88,11 @@ public class StudentService {
         student.setFirstName(request.getFirstName());
         student.setLastName(request.getLastName());
         student.setEmail(request.getEmail());
-        student.setDept(request.getDept());
+        assignDepartment(student, request.getDepartmentId());
+
+
+
+
         student.setYear(request.getYear());
 
         // Additional details
@@ -108,7 +140,10 @@ public class StudentService {
         student.setFirstName(request.getFirstName());
         student.setLastName(request.getLastName());
         student.setEmail(request.getEmail());
-        student.setDept(request.getDept());
+        assignDepartment(student, request.getDepartmentId());
+
+
+
         student.setYear(request.getYear());
         student.setPhoneNumber(request.getPhoneNumber());
         student.setDateOfBirth(request.getDateOfBirth());
@@ -136,8 +171,8 @@ public class StudentService {
         if(request.getEmail()!=null){
             student.setEmail(request.getEmail());
         }
-        if(request.getDept()!=null){
-            student.setDept(request.getDept());
+        if (request.getDepartmentId() != null) {
+            assignDepartment(student, request.getDepartmentId());
         }
         if(request.getYear()!=null){
             student.setYear(request.getYear());
@@ -170,42 +205,40 @@ public class StudentService {
 
         return students.map(this::convertToResponse);
     }
-    public List<Student> searchByFirstName(String firstName){
-        return studentRepo.findByFirstNameContainingIgnoreCase(firstName);
+    public List<StudentResponse> searchByFirstName(String firstName){
+        return studentRepo.findByFirstNameContainingIgnoreCase(firstName).stream()
+                .map(this::convertToResponse)
+                .toList();
 
     }
-    public List<Student> searchByLastName(String lastName) {
-        return studentRepo.findByLastNameContainingIgnoreCase(lastName);
+    public List<StudentResponse> searchByLastName(String lastName) {
+        return studentRepo.findByLastNameContainingIgnoreCase(lastName).stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
-    public List<Student> searchByFullName(
-            String firstName, String lastName) {
+    public List<StudentResponse> searchByFullName(String firstName, String lastName) {
 
         return studentRepo
                 .findByFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
-                        firstName, lastName
-                );
+                        firstName, lastName).stream()
+                .map(this::convertToResponse)
+                .toList();
     }
     public Page<StudentResponse> filterStudents(
-            Integer year,String department,Pageable pageable){
-        Page<Student> students;
-        if(year!=null&&department!=null){
-            students= studentRepo.findByYearAndDepartment(year,department,pageable);
-        }
-        else if(year!=null) {
-            students= studentRepo.findByYear(year,pageable);
-        }
-        else if(department!=null){
-            students= studentRepo.findByDepartment(department,pageable);
-        }else{
-            students=studentRepo.findAll(pageable);
+            Integer year,
+            Integer deptId,
+            Pageable pageable) {
 
+        Page<Student> students = studentRepo.filterStudents(
+                year,
+                deptId,
+                pageable
+        );
 
-        }
         return students.map(this::convertToResponse);
-
-
     }
+
 
 
 

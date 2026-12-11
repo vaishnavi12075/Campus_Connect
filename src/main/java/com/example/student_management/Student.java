@@ -1,14 +1,10 @@
 package com.example.student_management;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Column;
+import jakarta.persistence.*;
+
 import java.time.LocalDate;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.EnumType;
+import java.util.Optional;
+
 @Entity
 @Table(name="students")
 public class Student {
@@ -19,8 +15,9 @@ public class Student {
     @Column(nullable= false,unique=true)
     private String email;
 
-    @Column(nullable=false)
-    private String department;
+//    @Column(nullable=false)
+//    private String department;
+
 
     @Column (nullable=false)
     private Integer year;
@@ -48,6 +45,11 @@ public class Student {
     @Enumerated(EnumType.STRING)
     @Column(name="student_status")
     private StudentStatus studentStatus;
+//fetch=FetchType.LAZY--used only when it is needed the dept table ,optional=false--a studnet must have a department
+
+    @ManyToOne(fetch=FetchType.LAZY, optional=false)
+    @JoinColumn(name="department_id",nullable=false)
+    private department dept;
 
 
 
@@ -62,6 +64,13 @@ public class Student {
     public void setId(Integer id){
         this.id=id;
     }
+//    public String getDept() {
+//        return department;
+//    }
+//
+//    public void setDept(String department) {
+//        this.department = department;
+//    }
 
     public String getEmail(){
         return email;
@@ -69,11 +78,11 @@ public class Student {
     public void setEmail(String email){
         this.email=email;
     }
-    public String getDept(){
-        return department;
+    public department getDepartment(){
+        return dept;
     }
-    public void setDept(String department){
-        this.department=department;
+    public void setDepartment(department dept){
+        this.dept=dept;
     }
     public Integer getYear(){
         return year;

@@ -1,5 +1,6 @@
 package com.example.student_management;
 import jakarta.persistence.*;
+import java.util.*;
 @Entity
 @Table(
         name="departments",
@@ -12,8 +13,11 @@ import jakarta.persistence.*;
 )
 
 public class department {
+//    no need to post id as it creates itself
+
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
+
     private Integer id;
     @Column(nullable=false,length=100)
     private String name;
@@ -21,6 +25,8 @@ public class department {
     private String code;
     @Column(length=500)
     private String description;
+    @OneToMany(mappedBy="dept",fetch=FetchType.LAZY)
+    private List<Student> students=new ArrayList<>();
     public department(){
 
     }
@@ -39,7 +45,7 @@ public class department {
     public String getCode(){
         return code;
     }
-    public void setCode(String name){
+    public void setCode(String code){
         this.code=code;
     }
     public String getDescription(){
