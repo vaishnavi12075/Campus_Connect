@@ -238,6 +238,15 @@ public class StudentService {
 
         return students.map(this::convertToResponse);
     }
+    public StudentResponse getStudentByEmail(String email) {
+
+        Student student = studentRepo.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException(
+                        "Student not found with email: " + email
+                ));
+
+        return convertToResponse(student);
+    }
 
 
 

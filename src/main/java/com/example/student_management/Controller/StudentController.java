@@ -16,6 +16,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.Set;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.data.domain.Sort;
 
 import java.util.List;
@@ -138,6 +140,17 @@ public class StudentController {
         StudentResponse updated=studentService.patchStudent(id,request);
         return ResponseEntity.ok(updated);
     }
+//which also process the authentication that occurs over here
+    @GetMapping("/me")
+    public ResponseEntity<StudentResponse> getMyProfile(
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        StudentResponse student =
+                studentService.getStudentByEmail(userDetails.getUsername());
+
+        return ResponseEntity.ok(student);
+    }
+
     @GetMapping("/year/{year}")
     public ResponseEntity<Page<StudentResponse>> getStudentByYear(@PathVariable Integer year,Pageable pageable){
     Page<StudentResponse> students=studentService.getStudentByYear(year,pageable);

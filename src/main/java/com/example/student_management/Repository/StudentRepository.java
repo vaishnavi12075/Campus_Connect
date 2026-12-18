@@ -1,7 +1,7 @@
 package com.example.student_management.Repository;
 import com.example.student_management.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
-
+import java.util.Optional;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 public interface StudentRepository extends JpaRepository<Student,Integer> {
     Page<Student> findByYear(Integer year,Pageable pageable);
     boolean existsByEmail(String email);
+    Optional<Student> findByEmail(String email);
     List<Student> findByFirstNameContainingIgnoreCase(String firstName);
     List<Student>findByLastNameContainingIgnoreCase(String lastName);
     List<Student> findByFirstNameContainingIgnoreCaseAndLastNameContainingIgnoreCase(
