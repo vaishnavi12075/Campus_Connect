@@ -34,7 +34,44 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.NOT_FOUND)
                 .body(ex.getMessage());
     }
-    // DTO validation errors
+    @ExceptionHandler(CourseNotFoundException.class)
+    public ResponseEntity<String> handleCourseNotFound(
+            CourseNotFoundException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateCourseCodeException.class)
+    public ResponseEntity<String> handleDuplicateCourseCode(
+            DuplicateCourseCodeException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidFacultyAssignmentException.class)
+    public ResponseEntity<String> handleInvalidFacultyAssignment(
+            InvalidFacultyAssignmentException ex) {
+
+        return ResponseEntity
+                .badRequest()
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(CourseInUseException.class)
+    public ResponseEntity<String> handleCourseInUse(
+            CourseInUseException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    // DTO VALIDATION ERRORS
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<String> handleValidationErrors(
             MethodArgumentNotValidException ex) {
@@ -50,6 +87,8 @@ public class GlobalExceptionHandler {
                 .badRequest()
                 .body(errorMessage);
     }
+
+
 
 
 }

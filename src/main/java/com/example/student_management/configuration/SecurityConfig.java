@@ -1,19 +1,27 @@
+
 package com.example.student_management.Configuration;
 
 import com.example.student_management.Service.CustomUserDetailsService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import org.springframework.http.HttpMethod;
+
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+
 import org.springframework.security.config.http.SessionCreationPolicy;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+
 import org.springframework.security.web.SecurityFilterChain;
+
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
@@ -23,15 +31,18 @@ public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
 
-    public SecurityConfig(CustomUserDetailsService userDetailsService) {
+    public SecurityConfig(
+            CustomUserDetailsService userDetailsService) {
+
         this.userDetailsService = userDetailsService;
     }
-//Password encoder
+
     @Bean
     public PasswordEncoder passwordEncoder() {
+
         return new BCryptPasswordEncoder();
     }
-//Authenication provider
+
     @Bean
     public DaoAuthenticationProvider authenticationProvider(
             PasswordEncoder passwordEncoder) {
@@ -43,15 +54,15 @@ public class SecurityConfig {
 
         return provider;
     }
-//    Authenication manager
 
     @Bean
     public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration configuration) throws Exception {
+            AuthenticationConfiguration configuration)
+            throws Exception {
 
         return configuration.getAuthenticationManager();
     }
-//converts the "ADMIN" into "ROLE_ADMIN"
+
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
 
@@ -64,14 +75,16 @@ public class SecurityConfig {
         JwtAuthenticationConverter converter =
                 new JwtAuthenticationConverter();
 
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        converter.setJwtGrantedAuthoritiesConverter(
+                authoritiesConverter
+        );
 
         return converter;
     }
-//Main security configuration before http requests reaches the controller
+
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
@@ -82,20 +95,55 @@ public class SecurityConfig {
                         )
                 )
 
-                .authenticationProvider(authenticationProvider(
-                        passwordEncoder()
-                ))
+                .authenticationProvider(
+                        authenticationProvider(passwordEncoder())
+                )
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/auth/**").permitAll()
+                        .requestMatchers("/auth/**")
+                        .permitAll()
 
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**")
+                        .hasRole("ADMIN")
 
                         .requestMatchers("/faculty/**")
                         .hasAnyRole("ADMIN", "FACULTY")
 
                         .requestMatchers("/student/**")
+                        .hasAnyRole("ADMIN", "STUDENT")
+
+                        // COURSE MANAGEMENT
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/courses"
+                        )
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/courses/**"
+                        )
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/courses/**"
+                        )
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/courses",
+                                "/courses/**"
+                        )
+                        .hasAnyRole("ADMIN", "STUDENT")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/departments/*/courses"
+                        )
                         .hasAnyRole("ADMIN", "STUDENT")
 
                         .anyRequest().authenticated()

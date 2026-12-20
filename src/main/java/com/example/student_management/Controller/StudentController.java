@@ -19,6 +19,7 @@ import java.util.Set;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 @RestController
@@ -141,16 +142,17 @@ public class StudentController {
         return ResponseEntity.ok(updated);
     }
 //which also process the authentication that occurs over here
-    @GetMapping("/me")
-    public ResponseEntity<StudentResponse> getMyProfile(
-            @AuthenticationPrincipal UserDetails userDetails) {
+@GetMapping("/me")
+public ResponseEntity<StudentResponse> getMyProfile(
+        Authentication authentication) {
 
-        StudentResponse student =
-                studentService.getStudentByEmail(userDetails.getUsername());
+    String email = authentication.getName();
 
-        return ResponseEntity.ok(student);
-    }
+    StudentResponse student =
+            studentService.getStudentByEmail(email);
 
+    return ResponseEntity.ok(student);
+}
     @GetMapping("/year/{year}")
     public ResponseEntity<Page<StudentResponse>> getStudentByYear(@PathVariable Integer year,Pageable pageable){
     Page<StudentResponse> students=studentService.getStudentByYear(year,pageable);

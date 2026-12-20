@@ -1,0 +1,7 @@
+package com.example.student_management.exception;
+
+public class DuplicateCourseCodeException extends RuntimeException{
+    public DuplicateCourseCodeException(String message){
+        super(message);
+    }
+}
