@@ -1,6 +1,6 @@
 
-package com.example.student_management.Configuration;
-
+package com.example.student_management.configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import com.example.student_management.Service.CustomUserDetailsService;
 
 import org.springframework.context.annotation.Bean;
@@ -27,6 +27,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
@@ -159,4 +160,5 @@ public class SecurityConfig {
 
         return http.build();
     }
+
 }

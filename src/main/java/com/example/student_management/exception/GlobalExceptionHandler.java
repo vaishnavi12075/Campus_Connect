@@ -5,6 +5,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import java.util.stream.Collectors;
+import com.example.student_management.exception.AttendanceSessionNotFoundException;
+import com.example.student_management.exception.AttendanceRecordNotFoundException;
+import com.example.student_management.exception.AttendanceAlreadyExistsException;
+
+import org.springframework.security.access.AccessDeniedException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(StudentNotFoundException.class)
@@ -87,6 +92,80 @@ public class GlobalExceptionHandler {
                 .badRequest()
                 .body(errorMessage);
     }
+
+    @ExceptionHandler(EnrollmentAlreadyExistsException.class)
+    public ResponseEntity<String> handleDuplicateEnrollment(
+            EnrollmentAlreadyExistsException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(EnrollmentNotFoundException.class)
+    public ResponseEntity<String> handleEnrollmentNotFound(
+            EnrollmentNotFoundException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(EnrollmentResourceNotFoundException.class)
+    public ResponseEntity<String> handleEnrollmentResourceNotFound(
+            EnrollmentResourceNotFoundException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(AttendanceSessionNotFoundException.class)
+    public ResponseEntity<String> handleAttendanceSessionNotFound(
+            AttendanceSessionNotFoundException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(AttendanceRecordNotFoundException.class)
+    public ResponseEntity<String> handleAttendanceRecordNotFound(
+            AttendanceRecordNotFoundException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(AttendanceAlreadyExistsException.class)
+    public ResponseEntity<String> handleAttendanceAlreadyExists(
+            AttendanceAlreadyExistsException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(AttendanceResourceNotFoundException.class)
+    public ResponseEntity<String> handleAttendanceResourceNotFound(
+            AttendanceResourceNotFoundException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<String> handleAccessDenied(
+            AccessDeniedException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ex.getMessage());
+    }
+
+
 
 
 
